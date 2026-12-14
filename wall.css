@@ -1,0 +1,150 @@
+/* PQAI27 wall (index.html). Page look comes from patch.css (copied from customizer/), same as make.html. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
+body { -webkit-font-smoothing: antialiased }
+
+/* ---------- the infinite wall ---------- */
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab }
+#stage.on-card { cursor: pointer }
+body.dragging #stage { cursor: grabbing }
+#layer { position: absolute; inset: 0 }
+
+.slot { position: absolute; left: 0; top: 0; will-change: transform }
+.slot.hov { z-index: 2 }
+.tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7%/6.25%; /* 75 / 1080 × 1200 */
+  overflow: hidden;
+  background: #2B2B2E;
+  cursor: inherit;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .55);
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1), box-shadow .6s;
+}
+.tile.hov { transform: scale(1.05); box-shadow: 0 24px 50px -10px rgba(0, 0, 0, .7) }
+.tile img { display: block; width: 100%; height: 100%; pointer-events: none }
+/* a card stays hidden until its picture has loaded, then fades in */
+.slot { opacity: 0; pointer-events: none }
+.slot.in { opacity: 1; pointer-events: auto; transition: opacity .5s ease }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+
+/* ---------- open card ---------- */
+#veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 10, 10, .72);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s ease, visibility 0s .45s;
+}
+#veil.on { opacity: 1; visibility: visible; transition: opacity .45s ease }
+
+#modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 64px 24px 32px;
+  visibility: hidden;
+}
+#modal.on { visibility: visible }
+.m-card { position: relative; width: var(--mw, 360px); aspect-ratio: 1080 / 1200; transform-origin: 0 0 } /* 3D: card3d.css */
+.m-card img { display: block; width: 100%; height: 100%; border-radius: 7%/6.25% }
+/* the name and buttons sit above the opened card's shadow (the 3D card would otherwise paint over them) */
+.m-name, #modal .actions { position: relative; z-index: 2; opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s }
+#modal.in .m-name, #modal.in .actions { opacity: 1; transform: none; transition: opacity .35s .12s, transform .45s .12s cubic-bezier(.16, 1, .3, 1) }
+.m-name { margin: 0; font: 500 12px/1.5 "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mute) }
+#modal .actions { justify-content: center }
+#modal .act { min-width: 140px; justify-content: center }
+.close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in oklab, var(--ink) 28%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: 300 26px/1 Figtree, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .2s, border-color .2s;
+}
+#modal.in .close { opacity: 1 }
+.close:hover, .close:focus-visible { border-color: var(--ring); outline: none }
+
+/* hint */
+.wall-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 10;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  border-radius: 999px;
+  background: #171717cc;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity .6s;
+}
+.wall-hint.gone { opacity: 0 }
+
+/* zoom */
+.zoom {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zoom button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--ink) 20%, transparent);
+  background: #171717cc;
+  color: var(--ink);
+  font: 400 20px/1 Figtree, sans-serif;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.zoom button:hover, .zoom button:focus-visible { border-color: var(--ring); outline: none }
+#modal.on ~ .zoom { opacity: 0; pointer-events: none; transition: opacity .3s }
+
+@media (max-width: 600px) {
+  .zoom { right: 14px; bottom: 14px }
+  .zoom button { width: 34px; height: 34px; font-size: 18px }
+}
+
+
+/* the card just submitted from make.html: flies in, then glows softly in white */
+.fly { position: fixed; z-index: 30; transform-origin: 0 0; pointer-events: none; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .55)) }
+#layer.landing .slot.fresh { visibility: hidden }
+#stage, .wall-head { transition: opacity .6s ease }
+body.arriving #stage, body.arriving .wall-head { opacity: 0; transition: none }
+.slot.fresh { z-index: 1 }
+.slot.fresh.in::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 7.6%/6.9%; pointer-events: none; z-index: 1;
+  box-shadow: 0 0 0 2px #fff, 0 0 24px 4px rgba(255, 255, 255, .45);
+  animation: fresh-glow 2s ease-in-out infinite;
+}
+@keyframes fresh-glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 0 14px 2px rgba(255, 255, 255, .25) }
+  50% { box-shadow: 0 0 0 2px #fff, 0 0 36px 8px rgba(255, 255, 255, .55) }
+}
+@media (prefers-reduced-motion: reduce) { .slot.fresh.in::after { animation: none } }

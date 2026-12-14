@@ -1,0 +1,31 @@
+/* PQAI27 site header, shared by index.html (the wall) and make.html */
+.wall-head {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  pointer-events: none;
+  background: linear-gradient(#171717e6, #17171700);
+}
+.wall-head > * { pointer-events: auto }
+.head-nav { display: flex; align-items: center; gap: 8px }
+.wall-title {
+  margin: 0;
+  font: 500 12px/1 "JetBrains Mono", monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.wall-title b { font: 900 22px/1 Figtree, sans-serif; letter-spacing: 0; color: var(--ink); margin-right: 10px; vertical-align: -3px }
+.wall-title b span { color: var(--accent) }
+
+@media (max-width: 600px) {
+  .wall-head { padding: 14px }
+  .wall-title { font-size: 0 }
+  .wall-title b { font-size: 20px; margin: 0 }
+}

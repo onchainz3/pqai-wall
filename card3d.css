@@ -1,0 +1,25 @@
+/* PQAI27 card 3D: gentle wobble + mouse tilt. Shared by make.html (the card) and index.html (an opened card).
+   Markup: .c3d > .ground + .tilt > .float > .wobble > .c3d-face   (.tilt/.float/.wobble/.ground base styles: patch.css)
+   Mouse tilt: PQCard.tilt3d(container, tiltEl) in card-render.js */
+.c3d { perspective: 900px }
+.c3d .tilt, .c3d .float, .c3d .wobble, .c3d-face { position: absolute; inset: 0 }
+/* the 3D wrappers must not catch clicks: while the card wobbles, its face dips behind their flat plane
+   and the name field could not be clicked (pointer events go to the face only) */
+.c3d .tilt, .c3d .float, .c3d .wobble { pointer-events: none }
+.c3d-face { pointer-events: auto }
+.c3d.hover .tilt { transition: transform .15s ease-out }
+.c3d .ground { width: 70%; height: 34px; margin-left: -35%; bottom: -34px }
+
+/* gentler than the patch in index.html, and no up-down bob */
+.c3d .wobble { animation-name: card-wobble }
+.c3d .float, .c3d .ground { animation: none }
+@keyframes card-wobble {
+  0%, 100% { transform: rotateX(1.2deg) rotateY(-1.5deg) } /* kept subtle on purpose */
+  50% { transform: rotateX(-1.2deg) rotateY(1.5deg) }
+}
+
+.c3d-face { filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .55)) }
+
+@media (prefers-reduced-motion: reduce) {
+  .c3d .float, .c3d .wobble, .c3d .ground { animation: none }
+}

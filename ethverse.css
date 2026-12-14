@@ -1,0 +1,10 @@
+/* PQAI27 · Ethverse — floating artwork tiles converge into the Ethereum diamond.
+   Inspired by the floating-image depth-of-field effect on vadimcarazan.com, rebuilt
+   as a canvas field (no WebGL) using our own poster thumbnails instead of a portrait. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
+body { -webkit-font-smoothing: antialiased; background: #000; background-image: none }
+
+#ethverseCanvas { position: fixed; inset: 0; display: block }
+
+.wall-hint { transition: opacity .6s }
+.wall-hint.gone { opacity: 0 }
